@@ -1,0 +1,5 @@
+{
+  "name": "Copy of Maze Quest AI",
+  "description": "A multiplayer turn-based maze game where players navigate a grid, answer AI-generated questions to gain steps, and race to the finish line.",
+  "requestFramePermissions": []
+}
