@@ -1,10 +1,10 @@
 
 import { GoogleGenAI, Type } from "@google/genai";
-import { QuizQuestion } from "../types";
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY || '' });
+// Guideline: Always use const ai = new GoogleGenAI({apiKey: process.env.API_KEY});
+const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 
-export const generateQuizQuestion = async (): Promise<QuizQuestion> => {
+export const generateQuizQuestion = async () => {
   try {
     const response = await ai.models.generateContent({
       model: 'gemini-3-flash-preview',
@@ -32,7 +32,7 @@ export const generateQuizQuestion = async (): Promise<QuizQuestion> => {
     });
 
     const jsonStr = response.text.trim();
-    return JSON.parse(jsonStr) as QuizQuestion;
+    return JSON.parse(jsonStr);
   } catch (error) {
     console.error("Failed to generate question:", error);
     // Fallback question

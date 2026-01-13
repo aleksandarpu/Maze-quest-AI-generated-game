@@ -1,37 +1,35 @@
 
-import { GameState, Player, Tile, TileType, PlayerId } from '../types';
+import { TileType } from '../types';
 import { GRID_SIZE, INITIAL_STEPS, MAZE_LAYOUT_SEED } from '../constants';
-
-/**
- * Since we can't provide a real Firebase setup here, we mock the real-time sync
- * using localStorage for shared state and the 'storage' event for cross-tab updates.
- */
 
 const STORAGE_KEY = 'maze_quest_game_state';
 
-const defaultMaze: Tile[][] = MAZE_LAYOUT_SEED.map((row, y) =>
+// Map seed values to TileType strings
+const defaultMaze = MAZE_LAYOUT_SEED.map((row, y) =>
   row.map((type, x) => ({
     x,
     y,
-    type: Object.values(TileType)[type] as TileType
+    type: (Object.values(TileType) as string[])[type]
   }))
 );
 
-const initialState: GameState = {
+const initialState = {
   roomId: 'default-room',
-  players: [],
+  players: [] as any[],
   maze: defaultMaze,
   currentTurnPlayerId: '',
   status: 'LOBBY'
 };
 
 class GameService {
-  private state: GameState;
-  private listeners: ((state: GameState) => void)[] = [];
+  // Added property declarations to satisfy TypeScript compiler
+  state: any;
+  listeners: ((state: any) => void)[];
 
   constructor() {
     const saved = localStorage.getItem(STORAGE_KEY);
     this.state = saved ? JSON.parse(saved) : initialState;
+    this.listeners = [];
 
     // Listen for changes from other tabs
     window.addEventListener('storage', (event) => {
@@ -42,16 +40,16 @@ class GameService {
     });
   }
 
-  private save() {
+  save() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
     this.notify();
   }
 
-  private notify() {
+  notify() {
     this.listeners.forEach(l => l({ ...this.state }));
   }
 
-  subscribe(listener: (state: GameState) => void) {
+  subscribe(listener: (state: any) => void) {
     this.listeners.push(listener);
     listener({ ...this.state });
     return () => {
@@ -59,8 +57,8 @@ class GameService {
     };
   }
 
-  joinRoom(player: Player) {
-    if (this.state.players.find(p => p.id === player.id)) return;
+  joinRoom(player: any) {
+    if (this.state.players.find((p: any) => p.id === player.id)) return;
     if (this.state.players.length >= 6) return;
     
     this.state.players.push(player);
@@ -68,7 +66,7 @@ class GameService {
   }
 
   toggleReady(playerId: string) {
-    const player = this.state.players.find(p => p.id === playerId);
+    const player = this.state.players.find((p: any) => p.id === playerId);
     if (player) {
       player.isReady = !player.isReady;
       this.save();
@@ -79,10 +77,10 @@ class GameService {
     if (this.state.players.length === 0) return;
     this.state.status = 'PLAYING';
     this.state.currentTurnPlayerId = this.state.players[0].id;
-    this.state.players.forEach(p => {
+    this.state.players.forEach((p: any) => {
       p.steps = INITIAL_STEPS;
       p.score = 0;
-      const start = this.state.maze.flat().find(t => t.type === TileType.START);
+      const start = (this.state.maze as any[][]).flat().find(t => t.type === TileType.START);
       if (start) p.position = { x: start.x, y: start.y };
     });
     this.save();
@@ -92,7 +90,7 @@ class GameService {
     if (this.state.status !== 'PLAYING') return;
     if (this.state.currentTurnPlayerId !== playerId) return;
 
-    const player = this.state.players.find(p => p.id === playerId);
+    const player = this.state.players.find((p: any) => p.id === playerId);
     if (!player || player.steps <= 0) return;
 
     const newX = player.position.x + dx;
@@ -120,7 +118,7 @@ class GameService {
   }
 
   updatePlayerQuizResult(playerId: string, correct: boolean) {
-    const player = this.state.players.find(p => p.id === playerId);
+    const player = this.state.players.find((p: any) => p.id === playerId);
     if (!player) return;
 
     if (correct) {
@@ -134,7 +132,7 @@ class GameService {
   }
 
   nextTurn() {
-    const currentIndex = this.state.players.findIndex(p => p.id === this.state.currentTurnPlayerId);
+    const currentIndex = this.state.players.findIndex((p: any) => p.id === this.state.currentTurnPlayerId);
     const nextIndex = (currentIndex + 1) % this.state.players.length;
     this.state.currentTurnPlayerId = this.state.players[nextIndex].id;
     

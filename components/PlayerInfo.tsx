@@ -1,13 +1,20 @@
 
 import React from 'react';
-import { Player, PlayerId } from '../types';
 
+// Define interface for props to ensure TypeScript compatibility
 interface PlayerInfoProps {
-  player: Player;
+  player: {
+    avatar: string;
+    color: string;
+    name: string;
+    steps: number;
+    score: number;
+  };
   isCurrentTurn: boolean;
   isLocal: boolean;
 }
 
+// Using React.FC to properly handle standard React props like 'key'
 const PlayerInfo: React.FC<PlayerInfoProps> = ({ player, isCurrentTurn, isLocal }) => {
   return (
     <div className={`p-4 rounded-xl transition-all duration-300 border-2 ${

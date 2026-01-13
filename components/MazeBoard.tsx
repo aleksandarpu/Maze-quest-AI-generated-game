@@ -1,14 +1,9 @@
 
 import React from 'react';
-import { Tile, TileType, Player } from '../types';
+import { TileType } from '../types';
 
-interface MazeBoardProps {
-  maze: Tile[][];
-  players: Player[];
-}
-
-const MazeBoard: React.FC<MazeBoardProps> = ({ maze, players }) => {
-  const getTileStyles = (type: TileType) => {
+const MazeBoard = ({ maze, players }) => {
+  const getTileStyles = (type) => {
     switch (type) {
       case TileType.WALL:
         return 'bg-slate-700 shadow-inner border-slate-600';
@@ -23,7 +18,7 @@ const MazeBoard: React.FC<MazeBoardProps> = ({ maze, players }) => {
     }
   };
 
-  const getTileLabel = (type: TileType) => {
+  const getTileLabel = (type) => {
     switch (type) {
       case TileType.START: return <span className="text-[10px] font-bold text-blue-400 uppercase tracking-tighter">Start</span>;
       case TileType.FINISH: return <span className="text-[10px] font-bold text-green-400 uppercase tracking-tighter">Goal</span>;
@@ -51,7 +46,6 @@ const MazeBoard: React.FC<MazeBoardProps> = ({ maze, players }) => {
         ))}
       </div>
       
-      {/* Players Overlay */}
       {players.map((player) => (
         <div
           key={player.id}

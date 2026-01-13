@@ -2,17 +2,17 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { gameService } from './services/gameService';
 import { generateQuizQuestion } from './services/geminiService';
-import { GameState, Player, QuizQuestion, TileType } from './types';
+import { TileType } from './types';
 import { PLAYER_COLORS, AVATARS, INITIAL_STEPS } from './constants';
 import MazeBoard from './components/MazeBoard';
 import PlayerInfo from './components/PlayerInfo';
 import QuizModal from './components/QuizModal';
 
-const App: React.FC = () => {
-  const [gameState, setGameState] = useState<GameState | null>(null);
-  const [localPlayerId, setLocalPlayerId] = useState<string>('');
-  const [playerName, setPlayerName] = useState<string>('');
-  const [currentQuiz, setCurrentQuiz] = useState<QuizQuestion | null>(null);
+const App = () => {
+  const [gameState, setGameState] = useState(null);
+  const [localPlayerId, setLocalPlayerId] = useState('');
+  const [playerName, setPlayerName] = useState('');
+  const [currentQuiz, setCurrentQuiz] = useState(null);
   const [isGeneratingQuiz, setIsGeneratingQuiz] = useState(false);
 
   useEffect(() => {
@@ -34,7 +34,7 @@ const App: React.FC = () => {
     return () => unsubscribe();
   }, []);
 
-  const handleJoin = (e: React.FormEvent) => {
+  const handleJoin = (e) => {
     e.preventDefault();
     if (!playerName.trim()) return;
 
@@ -45,7 +45,7 @@ const App: React.FC = () => {
     const color = PLAYER_COLORS.find(c => !usedColors.includes(c)) || PLAYER_COLORS[0];
     const avatar = AVATARS.find(a => !usedAvatars.includes(a)) || AVATARS[0];
 
-    const newPlayer: Player = {
+    const newPlayer = {
       id,
       name: playerName,
       color,
@@ -71,7 +71,7 @@ const App: React.FC = () => {
     window.open(url.toString(), '_blank');
   };
 
-  const handleMove = useCallback(async (dx: number, dy: number) => {
+  const handleMove = useCallback(async (dx, dy) => {
     if (!gameState || gameState.currentTurnPlayerId !== localPlayerId || !!currentQuiz || isGeneratingQuiz) return;
     
     const tile = gameService.movePlayer(localPlayerId, dx, dy);
@@ -84,13 +84,13 @@ const App: React.FC = () => {
     }
   }, [gameState, localPlayerId, currentQuiz, isGeneratingQuiz]);
 
-  const handleQuizAnswer = (correct: boolean) => {
+  const handleQuizAnswer = (correct) => {
     gameService.updatePlayerQuizResult(localPlayerId, correct);
     setCurrentQuiz(null);
   };
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const handleKeyDown = (e) => {
       if (gameState?.status !== 'PLAYING') return;
       switch (e.key) {
         case 'ArrowUp': handleMove(0, -1); break;

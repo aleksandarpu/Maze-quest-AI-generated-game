@@ -1,22 +1,15 @@
 
 import React, { useState } from 'react';
-import { QuizQuestion } from '../types';
 
-interface QuizModalProps {
-  question: QuizQuestion;
-  onAnswer: (correct: boolean) => void;
-}
-
-const QuizModal: React.FC<QuizModalProps> = ({ question, onAnswer }) => {
-  const [selected, setSelected] = useState<number | null>(null);
+const QuizModal = ({ question, onAnswer }) => {
+  const [selected, setSelected] = useState(null);
   const [isAnswered, setIsAnswered] = useState(false);
 
-  const handleSelect = (idx: number) => {
+  const handleSelect = (idx) => {
     if (isAnswered) return;
     setSelected(idx);
     setIsAnswered(true);
     
-    // Delay feedback slightly for better UX
     setTimeout(() => {
       onAnswer(idx === question.correctAnswer);
     }, 1500);
